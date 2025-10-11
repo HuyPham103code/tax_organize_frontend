@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="../css/question.css">
     <link rel="stylesheet" href="../css/upload_document.css">
+    <link rel="stylesheet" href="../css/utils/overlay.css">
     <title>information form</title>
     <style>
         .active {
@@ -185,7 +186,8 @@
             </div>
 
             <div class="center">
-                <a href="../template/basic_info.html" class="nav-item">
+                <a href="../template/basic_info.html" class="nav-item nav-item is-disabled" aria-disabled="true"
+                    tabindex="-1" onclick="return false;">
                     <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M5.121 17.804A6 6 0 0112 15a6 6 0 016.879 2.804M15 11a3 3 0 10-6 0 3 3 0 006 0z" />
@@ -253,22 +255,7 @@
                 <h3>Uploaded Document</h3>
 
                 <div class="document-group">
-                    <!-- <details open>
-                        <summary>ABC.PDF</summary>
-                        <ul class="entity-list">
-                            <li>W-2 - ABC, INC 2024</li>
-                            <li>W-2 - XYZ, INC 2024</li>
-                            <li>1099-INT - BANK OF AMERICA - 1111</li>
-                        </ul>
-                    </details>
 
-                    <details open>
-                        <summary>XYZ.PDF</summary>
-                        <ul class="entity-list">
-                            <li>W-2 - 123, INC 2024</li>
-                            <li>1099-INT - BANK OF AMERICA - 2222</li>
-                        </ul>
-                    </details> -->
                 </div>
             </div>
 
@@ -276,9 +263,12 @@
             <div class="upload-section">
                 <h2>Upload all of your Tax Documents in PDF</h2>
                 <div class="upload-box" id="uploadBox">
-                    <label for="" id="label-tax-year">Tax year: 2025</label>
-                    <input type="file" id="fileInput" />
-                    <button class="note-button" id="uploadBtn">Upload</button>
+                    <div>
+                        <label for="" id="label-tax-year">Tax year: 2025</label>
+                        <input type="file" id="fileInput" />
+                        <button class="note-button" id="uploadBtn">Upload</button>
+                    </div>
+                    <button class="confirm-btn" id="get-sharepoint-files-btn">Pull from SharePoint</button>
                 </div>
 
                 <div class="table-scroll-container" id="table-scroll-container">
@@ -344,12 +334,28 @@
             <div class="spinner"></div>
         </div>
 
+        <div id="overlay" class="overlay hidden">
+            <div class="overlay-content">
+                <div class="overlay-header">
+                    <h3 id="overlay-title">Overlay Title</h3>
+                    <button class="overlay-close-btn" id="overlayClose">&times;</button>
+                </div>
+                <div class="overlay-body" id="overlayBody">
+                    <!-- Dynamic content here -->
+                </div>
+                <div class="overlay-footer" id="overlayFooter">
+                    <!-- Optional buttons -->
+                </div>
+            </div>
+        </div>
+
     </div>
     <!-- footer -->
     <div class="nav-buttons">
         <button type="button" onclick="history.back()">← Back</button>
         <button type="submit" id="btn-selected-checklist">Continue →</button>
     </div>
+
     <script>
         document.addEventListener('keydown', function (event) {
             if (event.ctrlKey && event.key === 's') {
@@ -412,6 +418,7 @@
 
     </script>
     <script type="module" src="../js/upload_document.js"></script>
+    <script src="../js/utils/overlay.js"></script>
 
 </body>
 

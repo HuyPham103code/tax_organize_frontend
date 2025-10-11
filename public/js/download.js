@@ -1485,34 +1485,37 @@ document.getElementById("btn-send-to-cch").addEventListener("click", async () =>
 });
 
 //========================================send pbc list============================
-document.getElementById("btn-send-client").addEventListener('click', async () => {
-    const email = 'henry@silversea-analytics.com';
-    const jsonData = localStorage.getItem("jsonData");
-    const importHistory = localStorage.getItem("importHistory");
+// document.getElementById("btn-send-client").addEventListener('click', async () => {
+//     const email = 'henry@silversea-analytics.com';
+//     const jsonData = localStorage.getItem("jsonData");
+//     const importHistory = localStorage.getItem("importHistory");
 
+//     console.log("test")
+//     console.log(jsonData)
+//     return
 
-    showLoading();
+//     showLoading();
 
-    try {
-        const response = await fetch(`${API_BASE_URL}/api/cch-import/send-pbclist-link/`, {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({
-                email: email,
-                jsonData: jsonData,
-                importHistory: importHistory
-            })
-        });
+//     try {
+//         const response = await fetch(`${API_BASE_URL}/api/cch-import/send-pbclist-link/`, {
+//             method: "POST",
+//             headers: { "Content-Type": "application/x-www-form-urlencoded" },
+//             body: new URLSearchParams({
+//                 email: email,
+//                 jsonData: jsonData,
+//                 importHistory: importHistory
+//             })
+//         });
 
-        const result = await response.json();
-        alert(result.message || "Email sent!");
-    } catch (error) {
-        console.error("Error sending email:", error);
-        alert("Failed to send email.");
-    } finally {
-        hideLoading();
-    }
-});
+//         const result = await response.json();
+//         alert(result.message || "Email sent!");
+//     } catch (error) {
+//         console.error("Error sending email:", error);
+//         alert("Failed to send email.");
+//     } finally {
+//         hideLoading();
+//     }
+// });
 
 const overlay = document.querySelector(".detail-json-container");
 const closeBtn = document.getElementById("close-overlay");

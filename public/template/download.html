@@ -613,7 +613,7 @@
                                     <div class="pbclist-button-box-header">
                                         <button id="btn-send-client">Email PBC link to client</button>
                                         <button id="btn-impersonate">Open On behalf of Client</button>
-                                        <button id="btn-bbclist">Generate BBC List</button>
+                                        <button id="btn-bbclist">Generate PBC List</button>
                                     </div>
 
                                     <div class="table-container">
@@ -642,7 +642,8 @@
                                         <div>
                                             
                                         </div>
-                                        <div>
+                                        <!-- style="display: none;" -->
+                                        <div > 
                                             <button id="btn-send-to-cch">Import to CCH Tax</button>
                                             <button id="btn-generate-pbc">Regenerate New PBC List</button>
                                         </div>
@@ -680,7 +681,7 @@
 
     <script>
         document.getElementById("btn-impersonate").addEventListener("click", function () {
-            window.location.href = "../template/basic_info.html";
+            window.location.href = "../template/document.html";
         });
         // Tab Switching
         document.querySelectorAll(".tab-link").forEach(tab => {

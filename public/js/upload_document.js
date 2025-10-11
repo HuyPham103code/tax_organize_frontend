@@ -27,7 +27,7 @@ window.addEventListener('DOMContentLoaded', () => {
         checklistData = JSON.parse(jsonData);
         console.log("📌 Rendering from checklistData fallback");
         console.log(checklistData)
-        
+
         //======get selecct json
         generateEntityListFromOCR(checklistData)
         console.log(globalEntityOptions)
@@ -57,12 +57,12 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    
+
     var returnData = localStorage.getItem('returnID');
     var textReturnID = JSON.parse(returnData)
     console.log(textReturnID)
     document.getElementById("client-line-returnID").innerHTML = textReturnID
-    TAX_YEAR = textReturnID.slice(0,4)
+    TAX_YEAR = textReturnID.slice(0, 4)
     RETURN_ID = textReturnID
     renderChecklist(checklistData, importedHistory);
 
@@ -337,7 +337,7 @@ function renderChecklist(jsonData, importHistory) {
                 const isSameType = doc.form_type === worksheet;
                 const isSameLink = doc.link?.toLowerCase() === fullKey.toLowerCase();
                 const isThisYear = Array.isArray(doc.data)
-                    && doc.data.every(d => String(d.tax_year) === String(year));                
+                    && doc.data.every(d => String(d.tax_year) === String(year));
 
                 if (isSameType && isSameLink && (isThisYear || doc.status == '4' || doc.status == '5')) {
                     isChecked = true;
@@ -382,9 +382,9 @@ function renderChecklist(jsonData, importHistory) {
     console.log("end render 123");
 }
 
-function renderNewItem(importHistory){
+function renderNewItem(importHistory) {
 
-    if(importHistory == [] || !importHistory) return
+    if (importHistory == [] || !importHistory) return
 
     const linkFieldMapping = {
         "W-2": "Employer_Name",
@@ -399,7 +399,7 @@ function renderNewItem(importHistory){
         const matchField = linkFieldMapping[form_type];
 
         const isThisYear = Array.isArray(data) && data.every(d => String(d.tax_year) === String(TAX_YEAR));
-        
+
         if (!isThisYear || !Array.isArray(data) || !matchField) return;
 
         const isNew = true //!link || link === "New Item";
@@ -998,88 +998,7 @@ function get_data() {
 
 
 
-//=============================handle view detail JSON==============================
 
-
-//  Display json
-
-// function displayJsonOverlay(data) {
-//     const jsonBox = document.getElementById("result-overview");
-
-//     // Chuyển JSON thành HTML dạng tree
-//     jsonBox.innerHTML = generateJsonTree(data);
-
-//     // Bắt sự kiện toggle sau khi đã render
-//     jsonBox.querySelectorAll(".json-toggle").forEach(toggle => {
-//         toggle.addEventListener("click", function () {
-//             const content = this.nextElementSibling;
-//             if (content) {
-//                 const isCollapsed = content.classList.contains("json-collapsed");
-//                 content.classList.toggle("json-collapsed", !isCollapsed);
-//                 this.textContent = isCollapsed ? "[-] " : "[+] ";
-//             }
-//         });
-//     });
-
-//     const btnDownload = document.getElementById("btn-download-json");
-//     btnDownload.onclick = () => {
-//         const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-//         const url = URL.createObjectURL(blob);
-
-//         const a = document.createElement("a");
-//         a.href = url;
-//         a.download = "tax_data.json";
-//         a.click();
-
-//         URL.revokeObjectURL(url);
-//     };
-// }
-
-
-// 🟢 Chuyển JSON thành HTML tree có thể expand/collapse
-function generateJsonTree(json, isRoot = true) {
-    if (typeof json !== "object" || json === null) {
-        return `<span class="json-value">${JSON.stringify(json)}</span>`;
-    }
-
-    const isArray = Array.isArray(json);
-    let html = `<div class="json-container">`;
-
-    if (!isRoot) { //onclick="toggleJsonTree(this)"
-        html += `<span class="json-toggle" >[+] </span>`;
-        html += `<div class="json-content json-collapsed">`;
-    }
-
-    html += isArray ? "[" : "{";
-    html += `<ul class="json-list">`;
-
-    for (const key in json) {
-        const value = json[key];
-        const isObject = typeof value === "object" && value !== null;
-        const keyLabel = isArray
-            ? ""
-            : `<span class="json-key">"${key}"</span>: `;
-
-        html += `<li>${keyLabel}`;
-
-        if (isObject) {
-            html += generateJsonTree(value, false);
-        } else {
-            html += `<span class="json-value">${JSON.stringify(value)}</span>`;
-        }
-
-        html += `,</li>`;
-    }
-
-    html += `</ul>${isArray ? "]" : "}"}`;
-
-    if (!isRoot) {
-        html += `</div>`;
-    }
-
-    html += `</div>`;
-    return html;
-}
 
 document.querySelectorAll(".json-toggle").forEach(toggle => {
     toggle.addEventListener("click", function () {
@@ -1092,15 +1011,7 @@ document.querySelectorAll(".json-toggle").forEach(toggle => {
     });
 });
 
-// 🟢 Xử lý sự kiện click để thu gọn/mở rộng JSON tree
-function toggleJsonTree(element) {
-    const content = element.nextElementSibling;
-    if (content) {
-        const isCollapsed = content.classList.contains("json-collapsed");
-        content.classList.toggle("json-collapsed", !isCollapsed);
-        element.textContent = isCollapsed ? "[-] " : "[+] ";
-    }
-}
+
 
 
 function get_JSON() {
@@ -1758,54 +1669,206 @@ function renderUploadedDocuments(importHistory) {
 
 
 
-//=====================toggle show json=======================
-// const btn_show_JSON = document.getElementById('btn-show-json')
-
-// btn_show_JSON.addEventListener('click', () => {
-//     const overview = document.getElementById("result-overview");
-
-//     // Toggle hiển thị
-//     if (overview.style.display === "none" || !overview.style.display) {
-//         overview.style.display = "block";
-//         btn_show_JSON.textContent = "Show JSON"; // 👈 đổi tên button nếu muốn
-//     } else {
-//         overview.style.display = "none";
-//         btn_show_JSON.textContent = "Hide JSON"; // 👈 đổi tên button nếu muốn
-//     }
-// })
+//===================== get all file from share point =======================
+function getCurrentFolderId() {
+    const fromLS = localStorage.getItem("folderId");
+    if (fromLS && fromLS.trim()) return fromLS.trim();
+    return null;
+}
 
 
-//download excel file
+// === main handler ===
 
-// const btn_download_excel = document.getElementById('download-excel-btn')
+async function runOCR(fileId, fileName, downloadUrl) {
+    showLoading();
+    console.log(`🚀 Running OCR for file: ${fileName} (ID: ${fileId})`);
+    const button = document.querySelector(`.ocr-btn[data-id="${fileId}"]`);
+    if (button) {
+        button.disabled = true;
+        button.textContent = "⏳ Processing...";
+    }
 
-// btn_download_excel.addEventListener('click', () => {
-//     const upload_result = localStorage.getItem('upload_result');
+    try {
+        // 1️⃣ Download file từ link tạm (downloadUrl)
+        const resp = await fetch(downloadUrl);
+        if (!resp.ok) throw new Error("Download failed");
+        const blob = await resp.blob();
 
-//     if (!upload_result) {
-//         alert("❌ No upload result found.");
-//         return;
-//     }
+        // 2️⃣ Chuẩn bị FormData gửi lên API OCR backend
+        var returnid = document.getElementById('client-line-returnID').innerText
+        console.log(returnid)
 
-//     try {
-//         const parsed = JSON.parse(upload_result);
-//         const fileUrl = parsed.file_url;
-//         console.log(parsed)
-//         if (!fileUrl) {
-//             alert("❌ File URL not found in upload result.");
-//             return;
-//         }
+        const formData = new FormData();
+        formData.append("file", blob, fileName);
+        formData.append("return_id", returnid);
+        formData.append("fileId", fileId);
 
-//         // ✅ Tạo thẻ <a> để tải
-//         const link = document.createElement('a');
-//         link.href = fileUrl;
-//         link.download = ""; // để trình duyệt tự xử lý
-//         document.body.appendChild(link);
-//         link.click();
-//         document.body.removeChild(link);
-//     } catch (error) {
-//         console.error("❌ Failed to parse upload_result:", error);
-//         alert("❌ Failed to process upload result.");
-//     }
-// })
+        console.log("call api")
+
+        document.body.style.cursor = "wait";
+
+        // 3️⃣ Gọi API OCR
+        const response = await fetch(`${API_BASE_URL}/api/cch-import/upload-ocr-pdf/`, {
+            method: "POST",
+            body: formData,
+        });
+
+        const result = await response.json();
+        if (!result.success) {
+            console.error("❌ OCR failed:", result);
+            alert("OCR failed for " + fileName);
+            return;
+        }
+
+        console.log("✅ OCR success:", result);
+
+        // 4️⃣ Cập nhật lịch sử OCR vào localStorage
+        const oldHistory = JSON.parse(localStorage.getItem("importHistory") || "[]");
+        const recognizedDocuments = result.recognized_documents || [];
+
+        const newEntities = recognizedDocuments.map(doc => ({
+            form_type: doc.form_type,
+            page_number: doc.page_number,
+            data: doc.data,
+            status: doc.status || "2",
+            link: doc.link || "",
+            imported_at: new Date().toISOString(),
+            is_imported_to_cch: false,
+            cch_import_status: "pending",
+            imported_to_cch_at: null,
+            pdf_path: result.file_url || "",
+            id: doc.id || null,
+        }));
+
+        const updatedHistory = [...newEntities, ...oldHistory];
+        localStorage.setItem("importHistory", JSON.stringify(updatedHistory));
+
+        // 5️⃣ Cập nhật bảng OCR nhận diện
+        appendRecognizedDocsToTable(result);
+
+        // 6️⃣ Hiệu ứng remove row mượt
+        const row = button.closest("tr");
+        if (row) {
+            row.classList.add("fade-out");
+            setTimeout(() => row.remove(), 300);
+        }
+    } catch (error) {
+        console.error("🚫 OCR error:", error);
+        alert(`Failed to OCR ${fileName}`);
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Retry";
+        }
+    } finally {
+        document.body.style.cursor = "default";
+        hideLoading();
+        toggleVisibility("table-scroll-container", "show");
+        toggleVisibility("confirm-btn", "show");
+    }
+}
+
+const overlay = new OverlayManager('overlay');
+
+async function fetchAllFilesInFolder() {
+    const btn = document.getElementById("get-sharepoint-files-btn");
+
+    try {
+        showLoading && showLoading();
+        if (btn) btn.disabled = true;
+        document.body.style.cursor = "wait";
+
+        const folderId = getCurrentFolderId();
+        if (!folderId) {
+            alert("Missing folderId. Please set #sp-folder-id, data-folder-id on the button, or localStorage.spFolderId.");
+            return;
+        }
+
+        const url = `${API_BASE_URL}/api/cch-import/get-all-files/?folderId=${encodeURIComponent(folderId)}`;
+        const resp = await fetch(url, { method: "GET" });
+        const result = await resp.json();
+
+        if (!result || result.success !== true) {
+            console.error("get-all-files failed:", result);
+            alert(result?.error || "Failed to fetch files.");
+            return;
+        }
+
+        console.log(result)
+
+        const files = result.data?.files || [];
+        if (!files.length) {
+            alert("No files found in this folder.");
+            return;
+        }
+
+        // ===== Render HTML động =====
+        const rowsHTML = files.map(file => {
+            const sizeKB = file.size < 1024 * 1024
+                ? `${(file.size / 1024).toFixed(1)} KB`
+                : `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+
+            const modified = new Date(file.lastModifiedDateTime).toLocaleString('en-US', {
+                year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            return `
+            <tr>
+            <td>${file.name}</td>
+            <td>${sizeKB}</td>
+            <td>${modified}</td>
+            <td>
+                <button class="ocr-btn"
+                    data-id="${file.id}"
+                    data-name="${file.name}"
+                    data-url="${file.downloadUrl}">
+                    OCR
+                </button>
+            </td>
+            </tr>`;
+        }).join("");
+
+        const bodyHTML = `
+            <div style="max-height:55vh; overflow-y:auto;">
+                <table class="file-table">
+                <thead>
+                    <tr><th>File</th><th>Size</th><th>Modified</th><th>Action</th></tr>
+                </thead>
+                <tbody>${rowsHTML}</tbody>
+                </table>
+            </div>
+        `;
+
+        overlay.show({
+            title: 'SharePoint Files',
+            bodyHTML,
+            footerHTML: `
+            <button id="overlayCloseBtn">Close</button>
+            `
+        });
+
+        document.getElementById('overlayCloseBtn').addEventListener('click', () => overlay.hide());
+
+        document.querySelectorAll('.ocr-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.id;
+                const name = btn.dataset.name;
+                const url = btn.dataset.url;
+                runOCR(id, name, url);
+            });
+        });
+
+    } catch (err) {
+        console.error("Error calling get-all-files:", err);
+        alert("An error occurred while fetching files.");
+    } finally {
+        if (btn) btn.disabled = false;
+        document.body.style.cursor = "default";
+        hideLoading && hideLoading();
+    }
+}
+
+// gắn event cho nút
+document.getElementById("get-sharepoint-files-btn")?.addEventListener("click", fetchAllFilesInFolder);
+
 

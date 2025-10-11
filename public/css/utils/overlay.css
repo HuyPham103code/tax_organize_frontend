@@ -1,0 +1,177 @@
+/* ===== Overlay Base ===== */
+.overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  transition: opacity 0.25s ease;
+}
+.overlay.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ===== Modal Container ===== */
+.overlay-content {
+  background: #ffffff;
+  width: 820px;
+  max-height: 85vh;       
+  border-radius: 12px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ===== Header ===== */
+.overlay-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.overlay-header h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.overlay-close-btn {
+  background: none;
+  border: none;
+  font-size: 25px;
+  font-weight: bold;
+  color: #9ca3af;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.overlay-close-btn:hover {
+  color: #ef4444; /* soft red hover */
+}
+
+/* ===== Body ===== */
+.overlay-body {
+  padding: 20px 24px;
+  overflow-y: auto;         /* bật scroll theo chiều dọc */
+  max-height: 55vh;         /* chiều cao riêng phần danh sách */
+  scrollbar-width: thin;    /* Firefox */
+  scrollbar-color: #cbd5e1 #f8fafc;
+}
+
+.overlay-body::-webkit-scrollbar {
+  width: 8px;
+}
+.overlay-body::-webkit-scrollbar-track {
+  background: #f8fafc;
+  border-radius: 8px;
+}
+.overlay-body::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 8px;
+}
+.overlay-body::-webkit-scrollbar-thumb:hover {
+  background-color: #94a3b8;
+}
+
+/* ===== Table Styling ===== */
+.file-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  color: #374151;
+}
+.file-table th {
+  background-color: #f3f4f6;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  padding: 10px 14px;
+  border-bottom: 2px solid #e5e7eb;
+}
+.file-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f1f2f3;
+}
+.file-table tr:hover {
+  background-color: #f3f4f6;
+}
+
+/* ===== Buttons ===== */
+button {
+  font-family: inherit;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+.file-table button {
+  background-color: #2563eb;
+  color: white;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 500;
+}
+.file-table button:hover {
+  background-color: #1e40af;
+}
+
+/* ===== Footer ===== */
+.overlay-footer {
+  padding: 16px 24px;
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+  text-align: right;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.overlay-footer button {
+  margin-left: 10px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+#overlayCloseBtn {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+#overlayCloseBtn:hover {
+  background-color: #e5e7eb;
+}
+
+#runOcrBtn {
+  background-color: #2563eb;
+  color: #fff;
+}
+#runOcrBtn:hover {
+  background-color: #1e40af;
+}
+
+/* ===== Animations ===== */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

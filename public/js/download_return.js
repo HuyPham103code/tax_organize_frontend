@@ -1504,8 +1504,9 @@ document.getElementById("btn-send-client").addEventListener('click', async () =>
     const importHistory = localStorage.getItem("importHistory");
     const returnID = localStorage.getItem("returnID");
     var clientName = 'info@silversea-analytics.com'
-
     var taxYear = '2024'
+    const excelData = collectDocumentData();
+
     if (jsonData) {
         const data = JSON.parse(jsonData)
         const general = data.General || {};
@@ -1529,6 +1530,8 @@ document.getElementById("btn-send-client").addEventListener('click', async () =>
     console.log(taxYear)
     console.log(clientName)
     console.log(email)
+    console.log(returnID)
+    
     // return
     showLoading();
 
@@ -1542,18 +1545,23 @@ document.getElementById("btn-send-client").addEventListener('click', async () =>
                 taxYear: taxYear,
                 jsonData: jsonData,
                 importHistory: importHistory,
-                returnID: returnID
+                returnID: returnID,
+                excelData: JSON.stringify(excelData)
             })
         });
 
         const result = await response.json();
-        // alert(result.message || "Email sent!");
+        console.log(result)
+
+        if (result && result.folder && result.folder.id) {
+            localStorage.setItem("folderId", result.folder.id);
+            console.log("✅ Saved folderId to localStorage:", result.folder.id);
+        }
 
         showUploadAlertUpload('success', `Email sent to ${email}`, 'upload-alert-placeholder-checklist');
     } catch (error) {
         console.error("Error sending email:", error);
         const massage = `Error sending email:  error`
-        // alert("Failed to send email.");
         showUploadAlertUpload('danger', massage, 'upload-alert-placeholder-checklist');
     } finally {
         hideLoading();
@@ -1580,37 +1588,42 @@ document.getElementById('btn-detail-json').addEventListener('click', () => {
 
 })
 
-//========================================generate bbc list======================================
+//========================================generate pbc list======================================
+
+// Helper function: clean unwanted characters from text
 const cleanText = (s) =>
   (s || "")
-    .replace(/[^A-Za-z0-9 ]+/g, " ") // mọi ký tự ngoài a-z0-9 và space -> space
-    .replace(/\s+/g, " ")
+    .replace(/[^A-Za-z0-9 ]+/g, " ") // replace non-alphanumeric characters with space
+    .replace(/\s+/g, " ") // replace multiple spaces with a single space
     .trim();
 
+// Helper function: safely extract text content from element
 const textOf = (el) => (el ? cleanText(el.textContent) : "");
 
-function exportTableToExcel() {
+// 1️⃣ Collect table data into JSON format
+function collectDocumentData() {
   const rows = Array.from(document.querySelectorAll("table.document-table tbody tr"));
 
   const data = rows.map((tr, i) => {
     const uploadTd = tr.querySelector("td:nth-child(2)");
-    const importTd = tr.querySelector(".import-cch-status");
-    const cb = tr.querySelector('td:nth-child(3) input[type="checkbox"]');
 
     return {
-      "Index": i + 1,
-      "Document Name": textOf(tr.querySelector(".doc-name")),
-      "Upload Status": textOf(uploadTd?.querySelector(".status-tag")) || textOf(uploadTd),
-      "Import To CCH": cb
-        ? (cb.disabled ? (cb.checked ? "Checked (disabled)" : "Unchecked (disabled)")
-                       : (cb.checked ? "Checked" : "Unchecked"))
-        : "",
-      "Import Status": textOf(importTd?.querySelector(".status-tag")) || textOf(importTd),
-      "Last Update": textOf(tr.querySelector(".import-cch-timeStamp")),
+      index: i + 1,
+      documentName: textOf(tr.querySelector(".doc-name")),
+      uploadStatus: textOf(uploadTd?.querySelector(".status-tag")) || textOf(uploadTd),
     };
   });
 
+  return data;
+}
+
+// 2️⃣ Export collected data to an Excel file
+function exportTableToExcel() {
+  const data = collectDocumentData(); // get data from table
+
   const ws = XLSX.utils.json_to_sheet(data);
+
+  // Auto-adjust column widths based on the longest cell value
   ws["!cols"] = Object.keys(data[0] || {}).map((k) => {
     const maxLen = Math.max(k.length, ...data.map(r => (r[k] ? String(r[k]).length : 0)));
     return { wch: Math.min(Math.max(maxLen + 2, 8), 60) };
@@ -1618,7 +1631,22 @@ function exportTableToExcel() {
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Documents");
-  XLSX.writeFile(wb, "bbclist.xlsx");
+  XLSX.writeFile(wb, "pbclist.xlsx");
 }
+
+// 3️⃣ Optional: Send the same data to backend for processing
+async function sendDataToBackend() {
+  const data = collectDocumentData();
+
+  const res = await fetch("/api/save-docs", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ documents: data }),
+  });
+
+  const result = await res.json();
+  console.log("Saved:", result);
+}
+
 
 document.getElementById("btn-bbclist").addEventListener("click", exportTableToExcel);
