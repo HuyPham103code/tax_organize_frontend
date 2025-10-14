@@ -1649,4 +1649,72 @@ async function sendDataToBackend() {
 }
 
 
-document.getElementById("btn-bbclist").addEventListener("click", exportTableToExcel);
+// document.getElementById("btn-bbclist").addEventListener("click", exportTableToExcel);
+
+document.getElementById("btn-bbclist").addEventListener("click", async () => {
+    // var returnId = "2024I:1234567.001:V5";
+    // const jsonData = localStorage.getItem('jsonData');
+    // const data = JSON.parse(jsonData);
+    const importHistory = localStorage.getItem('importHistory');
+    const imports = JSON.parse(importHistory);
+
+
+
+    const import_checked = getCheckedImportItems(imports)
+
+    document.getElementById('close-overlay2').disabled = true
+
+    const payload = {
+        return_id: returnID,
+        imports: import_checked
+    };
+
+
+    // document.getElementById("processing-overlay2").classList.remove("hidden");
+    //  Testing
+    // console.log("checked")
+    // simulateSteps()
+    // showUploadAlertUpload('success', 'upload successfully!', 'upload-alert-placeholder-processing2');
+    // return
+
+    console.log(payload)
+
+    showLoading()
+    try {
+
+        const response = await fetch(`${API_BASE_URL}/api/cch-import/get-imports-no-push/`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        if (data.success) {
+            const response = await fetch(data.excel_url);
+            const blob = await response.blob();
+
+            const safeReturnId = returnID.replace(/[:/\\?%*|"<>]/g, "-");
+            const filename = `1040 template - [${safeReturnId}].xlsx`;
+
+            const link = document.createElement("a");
+            link.href = window.URL.createObjectURL(blob);
+            link.download = filename;
+
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+        } else {
+            alert("❌ Error: " + data.error);
+        }
+
+    } catch (err) {
+        console.error("Error:", err);
+        alert("❌ Error occurred while calling API.");
+    } finally {
+        hideLoading()
+    }
+
+});

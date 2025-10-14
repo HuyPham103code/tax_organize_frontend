@@ -365,230 +365,10 @@
 
     </div>
 
-    <!-- <script>
-        const params = new URLSearchParams(window.location.search);
-        const fileUrl = params.get("file_url");
-        console.log(fileUrl);
-        if (fileUrl) {
-            const iframe = document.getElementById("pdfFrame");
-            iframe.src = fileUrl;
-        }
-
-        document.addEventListener('keydown', function (event) {
-            if (event.ctrlKey && event.key === 's') {
-                event.preventDefault(); // chặn hành vi lưu trang mặc định
-
-                // Cập nhật thời gian
-                const now = new Date();
-                const hours = now.getHours().toString().padStart(2, '0');
-                const minutes = now.getMinutes().toString().padStart(2, '0');
-                document.getElementById('saved-time').textContent = `✔️ Saved at ${hours}:${minutes}`;
-
-                // Giả lập tăng attachment count
-                const attachmentElement = document.getElementById('attachment-count');
-                const currentCount = parseInt(attachmentElement.textContent.match(/\d+/)[0]);
-                attachmentElement.textContent = `📎 ${currentCount + 1} Attachments`;
-            }
-        });
-
-
-        importHistory = localStorage.getItem("importHistory");
-
-        if (importHistory) {
-            importedHistory = JSON.parse(importHistory);
-        }
-        if (importedHistory != '') {
-            importedHistory.forEach(history => {
-                
-                renderUploadedDocuments(importedHistory)
-            });
-        }
-
-        function renderUploadedDocuments(importHistory) {
-            const container = document.querySelector(".uploaded-documents .document-group");
-            container.innerHTML = ''; // Xóa nội dung cũ
-
-            const seenKeys = new Set(); // Dùng để lọc trùng
-
-            const displayFieldMappingImport = {
-                "W-2": ["Employer_Name", "TS"],
-                "1099-INT": ["Payer_Name", "Account_Number"],
-                "1099-DIV": ["Payer_Name", "Account_Number"],
-                "1099-R": ["Payer_Name"],
-                "Consolidated 1099": ["Payer name"],
-                "1099-SSA": ["TSJ"],
-                "K-1 1041": ["TSJ", "Name of k-1 entity"],
-                "K-1 1065": ["TSJ", "Partnership's name"],
-                "K-1 1120S": ["TSJ", "Corporation's name"]
-            };
-
-            importHistory.forEach(importItem => {
-                const fileName = importItem.pdf_path?.split("/").pop() || "(unknown)";
-                const details = document.createElement("details");
-                details.open = true;
-
-                const summary = document.createElement("summary");
-                summary.textContent = fileName;
-                summary.dataset.url = importItem.pdf_path;
-                summary.style.cursor = "pointer";
-
-                summary.addEventListener("click", function (e) {
-                    e.preventDefault();
-                    const fileUrl = summary.dataset.url;
-                    if (!fileUrl) return;
-                    window.open(`../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}`, "_blank");
-                });
-
-                details.appendChild(summary);
-                const ul = document.createElement("ul");
-                ul.className = "entity-list";
-
-                const docList = Array.isArray(importItem.data) ? [importItem] : [];
-
-                docList.forEach(docItem => {
-                    const formType = docItem.form_type;
-                    const entities = Array.isArray(docItem.data) ? docItem.data : [];
-                    const mappingFields = displayFieldMappingImport[formType] || [];
-
-                    entities.forEach(entity => {
-                        // Bỏ qua nếu tax_year không khớp
-                        if (TAX_YEAR && entity.tax_year && entity.tax_year != TAX_YEAR) return;
-
-                        const key = formType + "|" + mappingFields.map(f => (entity[f] || "").toLowerCase()).join("|");
-                        if (seenKeys.has(key)) return;
-                        seenKeys.add(key);
-
-                        const displayText = mappingFields.map(f => entity[f] || "(missing)").join(" - ");
-                        const li = document.createElement("li");
-                        li.textContent = `${formType} - ${displayText}`;
-                        ul.appendChild(li);
-                    });
-                });
-
-                if (ul.children.length > 0) {
-                    details.appendChild(ul);
-                    container.appendChild(details);
-                }
-            });
-        }
-        //  showjson
-
-        const overlay = document.querySelector(".detail-json-container");
-        const closeBtn = document.getElementById("close-overlay");
-
-        closeBtn.addEventListener("click", () => {
-            overlay.style.display = "none";
-        });
-
-        overlay.style.display = "flex";
-        var imports = localStorage.getItem('importHistory');
-        if (imports) {
-            var data = JSON.parse(imports);
-            console.log(data)
-            for (const item of data) {
-                if (item.pdf_path === fileUrl) {
-                    console.log(item)
-                    console.log("✅ Found match:", item.imported_json_data[0]);
-                    displayJsonOverlay(item.data)
-                    // Thực hiện hành động nếu cần
-                }
-            }
-
-            //displayJsonOverlay(data)
-        }
-
-        function displayJsonOverlay(data) {
-            const jsonBox = document.getElementById("result-overview");
-
-            // Chuyển JSON thành HTML dạng tree
-            jsonBox.innerHTML = generateJsonTree(data);
-
-            // Bắt sự kiện toggle sau khi đã render
-            jsonBox.querySelectorAll(".json-toggle").forEach(toggle => {
-                toggle.addEventListener("click", function () {
-                    const content = this.nextElementSibling;
-                    if (content) {
-                        const isCollapsed = content.classList.contains("json-collapsed");
-                        content.classList.toggle("json-collapsed", !isCollapsed);
-                        this.textContent = isCollapsed ? "[-] " : "[+] ";
-                    }
-                });
-            });
-
-            const btnDownload = document.getElementById("btn-download-json");
-            btnDownload.onclick = () => {
-                const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-                const url = URL.createObjectURL(blob);
-
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "tax_data.json";
-                a.click();
-
-                URL.revokeObjectURL(url);
-            };
-        }
-
-        // 🟢 Chuyển JSON thành HTML tree có thể expand/collapse
-        function generateJsonTree(json, isRoot = true) {
-            if (typeof json !== "object" || json === null) {
-                return `<span class="json-value">${JSON.stringify(json)}</span>`;
-            }
-
-            const isArray = Array.isArray(json);
-            let html = `<div class="json-container">`;
-
-            if (!isRoot) { //onclick="toggleJsonTree(this)"
-                html += `<span class="json-toggle" >[+] </span>`;
-                html += `<div class="json-content json-collapsed">`;
-            }
-
-            html += isArray ? "[" : "{";
-            html += `<ul class="json-list">`;
-
-            for (const key in json) {
-                const value = json[key];
-                const isObject = typeof value === "object" && value !== null;
-                const keyLabel = isArray
-                    ? ""
-                    : `<span class="json-key">"${key}"</span>: `;
-
-                html += `<li>${keyLabel}`;
-
-                if (isObject) {
-                    html += generateJsonTree(value, false);
-                } else {
-                    html += `<span class="json-value">${JSON.stringify(value)}</span>`;
-                }
-
-                html += `,</li>`;
-            }
-
-            html += `</ul>${isArray ? "]" : "}"}`;
-
-            if (!isRoot) {
-                html += `</div>`;
-            }
-
-            html += `</div>`;
-            return html;
-        }
-
-        // document.querySelectorAll(".json-toggle").forEach(toggle => {
-        //     toggle.addEventListener("click", function () {
-        //         console.log("click")
-        //         const content = this.nextElementSibling;
-        //         if (content) {
-        //             const isCollapsed = content.classList.contains("json-collapsed");
-        //             content.classList.toggle("json-collapsed", !isCollapsed);
-        //             this.textContent = isCollapsed ? "[-] " : "[+] ";
-        //         }
-        //     });
-        // });
-
-    </script> -->
+    
 
     <script>
+        
         // === Khởi tạo ===
         const params = new URLSearchParams(window.location.search);
         const fileUrl = params.get("file_url");
@@ -706,79 +486,128 @@
         }
 
         // === Hiển thị danh sách uploaded documents ===
+        // function renderUploadedDocuments(importHistory) {
+        //     const container = document.querySelector(".uploaded-documents .document-group");
+        //     if (!container) return;
+        //     container.innerHTML = '';
+
+        //     const seenKeys = new Set();
+        //     const TAX_YEAR = getTaxYear();  // Lấy từ localStorage nếu có
+
+        //     const displayFieldMappingImport = {
+        //         "W-2": ["Employer_Name", "TS"],
+        //         "1099-INT": ["Payer_Name", "Account_Number"],
+        //         "1099-DIV": ["Payer_Name", "Account_Number"],
+        //         "1099-R": ["Payer_Name"],
+        //         "Consolidated 1099": ["Payer name"],
+        //         "1099-SSA": ["TSJ"],
+        //         "K-1 1041": ["TSJ", "Name of k-1 entity"],
+        //         "K-1 1065": ["TSJ", "Partnership's name"],
+        //         "K-1 1120S": ["TSJ", "Corporation's name"]
+        //     };
+
+        //     importHistory.forEach(item => {
+        //         const fileName = item.pdf_path?.split("/").pop() || "(unknown)";
+        //         const details = document.createElement("details");
+        //         details.open = true;
+
+        //         const summary = document.createElement("summary");
+        //         summary.textContent = fileName;
+        //         summary.dataset.url = item.pdf_path;
+        //         summary.style.cursor = "pointer";
+
+        //         summary.addEventListener("click", function (e) {
+        //             e.preventDefault();
+        //             // const fileUrl = this.dataset.url;
+        //             // if (fileUrl) {
+        //             //     window.open(`../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}`, "_blank");
+        //             // }
+        //             const fileUrl = summary.dataset.url;
+        //             if (!fileUrl) return;
+        //             const returnData = localStorage.getItem('returnID');
+        //             if (returnData) {
+        //                 const textReturnID = JSON.parse(returnData); // Ví dụ: "2024IND:123456:V1"
+        //                 console.log(textReturnID)
+        //             }
+        //             // window.open(`../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}`, "_blank");
+        //             const fullUrl = `../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}&return_id=${encodeURIComponent(returnData)}`;
+        //             window.open(fullUrl, "_blank");
+
+        //         });
+
+        //         details.appendChild(summary);
+        //         const ul = document.createElement("ul");
+        //         ul.className = "entity-list";
+
+        //         const entities = Array.isArray(item.data) ? item.data : [];
+        //         const mappingFields = displayFieldMappingImport[item.form_type] || [];
+
+        //         entities.forEach(entity => {
+        //             if (TAX_YEAR && entity.tax_year && entity.tax_year != TAX_YEAR) return;
+
+        //             const key = item.form_type + "|" + mappingFields.map(f => (entity[f] || "").toLowerCase()).join("|");
+        //             if (seenKeys.has(key)) return;
+        //             seenKeys.add(key);
+
+        //             const displayText = mappingFields.map(f => entity[f] || "(missing)").join(" - ");
+        //             const li = document.createElement("li");
+        //             li.textContent = `${item.form_type} - ${displayText}`;
+        //             ul.appendChild(li);
+        //         });
+
+        //         if (ul.children.length > 0) {
+        //             details.appendChild(ul);
+        //             container.appendChild(details);
+        //         }
+        //     });
+        // }
+
         function renderUploadedDocuments(importHistory) {
             const container = document.querySelector(".uploaded-documents .document-group");
-            if (!container) return;
-            container.innerHTML = '';
+            container.innerHTML = ''; // Xóa nội dung cũ
 
-            const seenKeys = new Set();
-            const TAX_YEAR = getTaxYear();  // Lấy từ localStorage nếu có
+            const seenFiles = new Set(); // Dùng để lọc trùng file
 
-            const displayFieldMappingImport = {
-                "W-2": ["Employer_Name", "TS"],
-                "1099-INT": ["Payer_Name", "Account_Number"],
-                "1099-DIV": ["Payer_Name", "Account_Number"],
-                "1099-R": ["Payer_Name"],
-                "Consolidated 1099": ["Payer name"],
-                "1099-SSA": ["TSJ"],
-                "K-1 1041": ["TSJ", "Name of k-1 entity"],
-                "K-1 1065": ["TSJ", "Partnership's name"],
-                "K-1 1120S": ["TSJ", "Corporation's name"]
-            };
+            function filenameFromUrl(url) {
+                if (!url) return "(unknown)";
+                try {
+                    let decoded = decodeURIComponent(url);
+                    decoded = decoded.replace(/\\/g, "/");
+                    decoded = decoded.replace(/%5C/ig, "/");
+                    const noQuery = decoded.split(/[?#]/)[0];
+                    const parts = noQuery.split("/").filter(Boolean);
+                    return parts.length ? parts[parts.length - 1] : noQuery;
+                } catch {
+                    return url.split(/[\/\\]/).pop() || "(unknown)";
+                }
+            }
 
-            importHistory.forEach(item => {
-                const fileName = item.pdf_path?.split("/").pop() || "(unknown)";
+            importHistory.forEach(importItem => {
+                const fileUrl = importItem.annotated_pdf_url || "";
+                const fileName = filenameFromUrl(fileUrl);
+
+                // Bỏ trùng file
+                if (seenFiles.has(fileName)) return;
+                seenFiles.add(fileName);
+
                 const details = document.createElement("details");
                 details.open = true;
 
                 const summary = document.createElement("summary");
-                summary.textContent = fileName;
-                summary.dataset.url = item.pdf_path;
+                summary.textContent = fileName; // chỉ hiển thị tên file
+                summary.dataset.url = fileUrl;
                 summary.style.cursor = "pointer";
 
                 summary.addEventListener("click", function (e) {
                     e.preventDefault();
-                    // const fileUrl = this.dataset.url;
-                    // if (fileUrl) {
-                    //     window.open(`../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}`, "_blank");
-                    // }
-                    const fileUrl = summary.dataset.url;
                     if (!fileUrl) return;
                     const returnData = localStorage.getItem('returnID');
-                    if (returnData) {
-                        const textReturnID = JSON.parse(returnData); // Ví dụ: "2024IND:123456:V1"
-                        console.log(textReturnID)
-                    }
-                    // window.open(`../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}`, "_blank");
                     const fullUrl = `../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}&return_id=${encodeURIComponent(returnData)}`;
                     window.open(fullUrl, "_blank");
-
                 });
 
                 details.appendChild(summary);
-                const ul = document.createElement("ul");
-                ul.className = "entity-list";
-
-                const entities = Array.isArray(item.data) ? item.data : [];
-                const mappingFields = displayFieldMappingImport[item.form_type] || [];
-
-                entities.forEach(entity => {
-                    if (TAX_YEAR && entity.tax_year && entity.tax_year != TAX_YEAR) return;
-
-                    const key = item.form_type + "|" + mappingFields.map(f => (entity[f] || "").toLowerCase()).join("|");
-                    if (seenKeys.has(key)) return;
-                    seenKeys.add(key);
-
-                    const displayText = mappingFields.map(f => entity[f] || "(missing)").join(" - ");
-                    const li = document.createElement("li");
-                    li.textContent = `${item.form_type} - ${displayText}`;
-                    ul.appendChild(li);
-                });
-
-                if (ul.children.length > 0) {
-                    details.appendChild(ul);
-                    container.appendChild(details);
-                }
+                container.appendChild(details);
             });
         }
 

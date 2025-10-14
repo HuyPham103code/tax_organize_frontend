@@ -795,6 +795,7 @@ async function uploadAndAnalyzeFile() {
             if (recognizedDocuments.length === 0) return importedHistory;
 
             const newEntities = recognizedDocuments.map(doc => ({
+                annotated_pdf_url: doc.annotated_pdf_url,
                 form_type: doc.form_type,
                 page_number: doc.page_number,
                 data: doc.data,
@@ -1592,82 +1593,57 @@ function appendRecognizedDocsToTable(result) {
 
 
 function renderUploadedDocuments(importHistory) {
+    console.log("check chcek")
+    console.log(importHistory)
     const container = document.querySelector(".uploaded-documents .document-group");
     container.innerHTML = ''; // Xóa nội dung cũ
 
-    const seenKeys = new Set(); // Dùng để lọc trùng
+    const seenFiles = new Set(); // Dùng để lọc trùng file
 
-    const displayFieldMappingImport = {
-        "W-2": ["Employer_Name", "TS"],
-        "1099-INT": ["Payer_Name", "Account_Number"],
-        "1099-DIV": ["Payer_Name", "Account_Number"],
-        "1099-R": ["Payer_Name"],
-        "Consolidated 1099": ["Payer name"],
-        "1099-SSA": ["TSJ"],
-        "K-1 1041": ["TSJ", "Name of k-1 entity"],
-        "K-1 1065": ["TSJ", "Partnership's name"],
-        "K-1 1120S": ["TSJ", "Corporation's name"]
-    };
+    function filenameFromUrl(url) {
+        if (!url) return "(unknown)";
+        try {
+            let decoded = decodeURIComponent(url);
+            decoded = decoded.replace(/\\/g, "/");
+            decoded = decoded.replace(/%5C/ig, "/");
+            const noQuery = decoded.split(/[?#]/)[0];
+            const parts = noQuery.split("/").filter(Boolean);
+            return parts.length ? parts[parts.length - 1] : noQuery;
+        } catch {
+            return url.split(/[\/\\]/).pop() || "(unknown)";
+        }
+    }
 
     importHistory.forEach(importItem => {
-        const fileName = importItem.pdf_path?.split("/").pop() || "(unknown)";
+        const fileUrl = importItem.annotated_pdf_url || "";
+        const fileName = filenameFromUrl(fileUrl);
+
+        // Bỏ trùng file
+        if (seenFiles.has(fileName)) return;
+        seenFiles.add(fileName);
+
         const details = document.createElement("details");
         details.open = true;
 
         const summary = document.createElement("summary");
-        summary.textContent = fileName;
-        summary.dataset.url = importItem.pdf_path;
+        summary.textContent = fileName; // chỉ hiển thị tên file
+        summary.dataset.url = fileUrl;
         summary.style.cursor = "pointer";
 
         summary.addEventListener("click", function (e) {
+            console.log("đã click123")
             e.preventDefault();
-            const fileUrl = summary.dataset.url;
             if (!fileUrl) return;
             const returnData = localStorage.getItem('returnID');
-            if (returnData) {
-                const textReturnID = JSON.parse(returnData); // Ví dụ: "2024IND:123456:V1"
-                console.log(textReturnID)
-            }
-            // window.open(`../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}`, "_blank");
             const fullUrl = `../template/detail_pdf.html?file_url=${encodeURIComponent(fileUrl)}&return_id=${encodeURIComponent(returnData)}`;
+            console.log(fullUrl)
             window.open(fullUrl, "_blank");
         });
 
         details.appendChild(summary);
-        const ul = document.createElement("ul");
-        ul.className = "entity-list";
-
-        const docList = Array.isArray(importItem.data) ? [importItem] : [];
-
-        docList.forEach(docItem => {
-            const formType = docItem.form_type;
-            const entities = Array.isArray(docItem.data) ? docItem.data : [];
-            const mappingFields = displayFieldMappingImport[formType] || [];
-
-            entities.forEach(entity => {
-                // Bỏ qua nếu tax_year không khớp
-                if (TAX_YEAR && entity.tax_year && entity.tax_year != TAX_YEAR) return;
-
-                const key = formType + "|" + mappingFields.map(f => (entity[f] || "").toLowerCase()).join("|");
-                if (seenKeys.has(key)) return;
-                seenKeys.add(key);
-
-                const displayText = mappingFields.map(f => entity[f] || "(missing)").join(" - ");
-                const li = document.createElement("li");
-                li.textContent = `${formType} - ${displayText}`;
-                ul.appendChild(li);
-            });
-        });
-
-        if (ul.children.length > 0) {
-            details.appendChild(ul);
-            container.appendChild(details);
-        }
+        container.appendChild(details);
     });
 }
-
-
-
 
 //===================== get all file from share point =======================
 function getCurrentFolderId() {
@@ -1702,8 +1678,8 @@ async function runOCR(fileId, fileName, downloadUrl) {
         formData.append("file", blob, fileName);
         formData.append("return_id", returnid);
         formData.append("fileId", fileId);
-
-        console.log("call api")
+        console.log(downloadUrl)
+        console.log(formData)
 
         document.body.style.cursor = "wait";
 
@@ -1727,6 +1703,7 @@ async function runOCR(fileId, fileName, downloadUrl) {
         const recognizedDocuments = result.recognized_documents || [];
 
         const newEntities = recognizedDocuments.map(doc => ({
+            annotated_pdf_url: doc.annotated_pdf_url,
             form_type: doc.form_type,
             page_number: doc.page_number,
             data: doc.data,
