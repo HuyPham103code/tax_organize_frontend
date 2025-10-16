@@ -2,7 +2,7 @@ var connect_btn = document.getElementById("connect-btn")
 var search_return_btn = document.getElementById("search-return-id")
 import { showUploadAlertUpload } from './utils/alertMessage.js';
 import { toggleVisibility } from './utils/toggleHide.js'
-import { showLoading, hideLoading } from './utils/loadingOverlay.js';
+import { showLoading, hideLoading, showButtonLoading, hideButtonLoading } from './utils/loadingOverlay.js';
 import { API_BASE_URL } from './utils/config.js'
 
 let totalEntities = 0;
@@ -16,27 +16,6 @@ window.addEventListener("DOMContentLoaded", function () {
         toggleVisibility("search-list-returns-btn", "hide")
     }
 });
-
-
-//===========================================================
-let searchInterval = null;
-
-function startSearchingEffect(button) {
-    let dots = 0;
-    searchInterval = setInterval(() => {
-        dots = (dots + 1) % 4;  // Quay vòng từ 0 → 3
-        let dotText = '.'.repeat(dots);
-        button.innerText = `Downloading${dotText}`;
-    }, 500);
-}
-
-function stopSearchingEffect(button) {
-    clearInterval(searchInterval);
-    button.innerText = "Download return";
-    searchInterval = null;
-}
-
-//===================================================================
 
 
 search_return_btn.addEventListener('click', search_return_id)
@@ -65,8 +44,7 @@ function search_return_id() {
     // Gửi request đến API
     console.log("download with", { yearInput })
 
-    btn_search.disabled = true;
-    startSearchingEffect(btn_search);
+    showButtonLoading(btn_search, "Downloading");
 
     // const data = get_data();
     // displayEntities(data);
@@ -99,8 +77,7 @@ function search_return_id() {
                 // truyền cả 2
                 renderChecklist(jsonData, importHistory);
 
-                btn_search.disabled = false;
-                stopSearchingEffect(btn_search);
+                hideButtonLoading(btn_search);
 
                 //render json
                 // displayJsonOverlay(jsonData)
@@ -945,7 +922,12 @@ function renderReturnsTable(data) {
             <td>${pbcProgress}</td>
             <td>${pbcStatus}</td>
             <td>${lastUpdate}</td>
-            <td><input type="radio" name="return_id" value="${item.ReturnID}"  /></td>
+            <td>
+                <label>
+                    <input type="radio" name="return_id" value="${item.ReturnID}" />
+                    <span></span>
+                </label>
+            </td>
         `;
         //  <td><input type="checkbox" value="${item.ReturnID}" /></td>
         tableBody.appendChild(row);
@@ -1133,14 +1115,14 @@ function displayJsonOverlay(data) {
     // Chuyển JSON thành HTML dạng tree
     jsonBox.innerHTML = generateJsonTree(data);
 
-    // Bắt sự kiện toggle sau khi đã render
+    // Attach toggle event listeners after rendering
     jsonBox.querySelectorAll(".json-toggle").forEach(toggle => {
         toggle.addEventListener("click", function () {
             const content = this.nextElementSibling;
-            if (content) {
+            if (content && content.classList.contains('json-content')) {
                 const isCollapsed = content.classList.contains("json-collapsed");
                 content.classList.toggle("json-collapsed", !isCollapsed);
-                this.textContent = isCollapsed ? "[-] " : "[+] ";
+                this.textContent = isCollapsed ? "−" : "+";
             }
         });
     });
@@ -1160,21 +1142,21 @@ function displayJsonOverlay(data) {
 }
 
 
-// 🟢 Chuyển JSON thành HTML tree có thể expand/collapse
+// 🟢 Generate Modern JSON Tree with Expand/Collapse
 function generateJsonTree(json, isRoot = true) {
     if (typeof json !== "object" || json === null) {
         return `<span class="json-value">${JSON.stringify(json)}</span>`;
     }
 
     const isArray = Array.isArray(json);
-    let html = `<div class="json-container">`;
+    let html = `<div class="${isRoot ? 'json-container' : ''}">`;
 
-    if (!isRoot) { //onclick="toggleJsonTree(this)"
-        html += `<span class="json-toggle" >[+] </span>`;
-        html += `<div class="json-content json-collapsed">`;
+    if (!isRoot) {
+        html += `<span class="json-toggle">−</span>`;
+        html += `<div class="json-content">`;
     }
 
-    html += isArray ? "[" : "{";
+    html += isArray ? "<span style='color: #6c757d; font-weight: 600;'>[</span>" : "<span style='color: #6c757d; font-weight: 600;'>{</span>";
     html += `<ul class="json-list">`;
 
     for (const key in json) {
@@ -1182,7 +1164,7 @@ function generateJsonTree(json, isRoot = true) {
         const isObject = typeof value === "object" && value !== null;
         const keyLabel = isArray
             ? ""
-            : `<span class="json-key">"${key}"</span>: `;
+            : `<span class="json-key">${key}</span> `;
 
         html += `<li>${keyLabel}`;
 
@@ -1192,10 +1174,11 @@ function generateJsonTree(json, isRoot = true) {
             html += `<span class="json-value">${JSON.stringify(value)}</span>`;
         }
 
-        html += `,</li>`;
+        html += `</li>`;
     }
 
-    html += `</ul>${isArray ? "]" : "}"}`;
+    html += `</ul>`;
+    html += isArray ? "<span style='color: #6c757d; font-weight: 600;'>]</span>" : "<span style='color: #6c757d; font-weight: 600;'>}</span>";
 
     if (!isRoot) {
         html += `</div>`;
@@ -1205,26 +1188,17 @@ function generateJsonTree(json, isRoot = true) {
     return html;
 }
 
-document.querySelectorAll(".json-toggle").forEach(toggle => {
-    toggle.addEventListener("click", function () {
-        const content = this.nextElementSibling;
-        if (content) {
+// Global event delegation for dynamically added json-toggle buttons
+document.addEventListener('click', function(e) {
+    if (e.target && e.target.classList.contains('json-toggle')) {
+        const content = e.target.nextElementSibling;
+        if (content && content.classList.contains('json-content')) {
             const isCollapsed = content.classList.contains("json-collapsed");
             content.classList.toggle("json-collapsed", !isCollapsed);
-            this.textContent = isCollapsed ? "[-] " : "[+] ";
+            e.target.textContent = isCollapsed ? "−" : "+";
         }
-    });
-});
-
-// 🟢 Xử lý sự kiện click để thu gọn/mở rộng JSON tree
-function toggleJsonTree(element) {
-    const content = element.nextElementSibling;
-    if (content) {
-        const isCollapsed = content.classList.contains("json-collapsed");
-        content.classList.toggle("json-collapsed", !isCollapsed);
-        element.textContent = isCollapsed ? "[-] " : "[+] ";
     }
-}
+});
 
 // render status box
 function renderStatusBox(jsonData, importHistory) {
@@ -1485,37 +1459,34 @@ document.getElementById("btn-send-to-cch").addEventListener("click", async () =>
 });
 
 //========================================send pbc list============================
-// document.getElementById("btn-send-client").addEventListener('click', async () => {
-//     const email = 'henry@silversea-analytics.com';
-//     const jsonData = localStorage.getItem("jsonData");
-//     const importHistory = localStorage.getItem("importHistory");
+document.getElementById("btn-send-client").addEventListener('click', async () => {
+    const email = 'henry@silversea-analytics.com';
+    const jsonData = localStorage.getItem("jsonData");
+    const importHistory = localStorage.getItem("importHistory");
 
-//     console.log("test")
-//     console.log(jsonData)
-//     return
 
-//     showLoading();
+    showLoading();
 
-//     try {
-//         const response = await fetch(`${API_BASE_URL}/api/cch-import/send-pbclist-link/`, {
-//             method: "POST",
-//             headers: { "Content-Type": "application/x-www-form-urlencoded" },
-//             body: new URLSearchParams({
-//                 email: email,
-//                 jsonData: jsonData,
-//                 importHistory: importHistory
-//             })
-//         });
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/cch-import/send-pbclist-link/`, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({
+                email: email,
+                jsonData: jsonData,
+                importHistory: importHistory
+            })
+        });
 
-//         const result = await response.json();
-//         alert(result.message || "Email sent!");
-//     } catch (error) {
-//         console.error("Error sending email:", error);
-//         alert("Failed to send email.");
-//     } finally {
-//         hideLoading();
-//     }
-// });
+        const result = await response.json();
+        alert(result.message || "Email sent!");
+    } catch (error) {
+        console.error("Error sending email:", error);
+        alert("Failed to send email.");
+    } finally {
+        hideLoading();
+    }
+});
 
 const overlay = document.querySelector(".detail-json-container");
 const closeBtn = document.getElementById("close-overlay");
@@ -1525,8 +1496,6 @@ closeBtn.addEventListener("click", () => {
 });
 //=======================================show detail json=========================================
 document.getElementById('btn-detail-json').addEventListener('click', () => {
-
-
     overlay.style.display = "flex";
     var jsonData = localStorage.getItem('jsonData');
     if (jsonData) {
@@ -1534,7 +1503,32 @@ document.getElementById('btn-detail-json').addEventListener('click', () => {
         console.log(data)
         displayJsonOverlay(data)
     }
+});
 
-})
+// Expand All JSON Nodes
+document.getElementById('btn-expand-all').addEventListener('click', () => {
+    const allContents = document.querySelectorAll('#result-overview .json-content');
+    const allToggles = document.querySelectorAll('#result-overview .json-toggle');
+    
+    allContents.forEach(content => {
+        content.classList.remove('json-collapsed');
+    });
+    
+    allToggles.forEach(toggle => {
+        toggle.textContent = '−';
+    });
+});
 
-
+// Collapse All JSON Nodes
+document.getElementById('btn-collapse-all').addEventListener('click', () => {
+    const allContents = document.querySelectorAll('#result-overview .json-content');
+    const allToggles = document.querySelectorAll('#result-overview .json-toggle');
+    
+    allContents.forEach(content => {
+        content.classList.add('json-collapsed');
+    });
+    
+    allToggles.forEach(toggle => {
+        toggle.textContent = '+';
+    });
+});

@@ -1,7 +1,7 @@
 console.log("🔥 PAGE LOADED");
 import { showUploadAlertUpload } from './utils/alertMessage.js';
 import { API_BASE_URL } from './utils/config.js'
-import { showLoading, hideLoading } from './utils/loadingOverlay.js';
+import { showLoading, hideLoading, showButtonLoading, hideButtonLoading } from './utils/loadingOverlay.js';
 
 // handle showing top 20 recent files
 document.addEventListener("DOMContentLoaded", function () {
@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
             document.getElementById(this.dataset.tab).classList.add("active");
 
             if (this.dataset.tab === "import") {
-                fetchRecentFiles();
+                // Don't auto-fetch anymore, only when button clicked
             }
         });
         
@@ -29,9 +29,20 @@ document.addEventListener("DOMContentLoaded", function () {
     if (alertContainer2) {
         alertContainer2.innerHTML = '';  // Xóa alert nếu có
     }
-    console.log1
-    fetchRecentFiles();
 
+    // View Recent Files Button Handler
+    const viewRecentBtn = document.getElementById('view-recent-files-btn');
+    if (viewRecentBtn) {
+        viewRecentBtn.addEventListener('click', function() {
+            // Open modal
+            const modal = document.getElementById('recent-files-modal');
+            const instance = M.Modal.getInstance(modal);
+            instance.open();
+            
+            // Fetch files when modal opens
+            fetchRecentFiles();
+        });
+    }
 });
 
 function fetchRecentFiles() {
@@ -78,28 +89,20 @@ function fetchRecentFiles() {
 
 
 //================upload file==============
-document.getElementById("upload-btn").addEventListener("click", function (e) {
+document.getElementById("upload-btn").addEventListener("click", async function (e) {
+    
+    console.log("🚀 Start upload process");
+    
     const alertContainer = document.getElementById('upload-alert-placeholder-uploadfile');
     const alertContainer2 = document.getElementById('upload-alert-placeholder-processing2');
 
-    if (alertContainer) {
-        alertContainer.innerHTML = ''; 
-    }
-    if (alertContainer2) {
-        alertContainer2.innerHTML = ''; 
-    }
-    // e.preventDefault(); 
+    if (alertContainer) alertContainer.innerHTML = ''; 
+    if (alertContainer2) alertContainer2.innerHTML = '';
     
+    // ✅ Gọi async function với await để đợi nó xong
+    await uploadExcel();
     
-    uploadExcel();
-
-    // console.log('do')
-    // const data = get_json()
-    // const result = data.result
-    // const parsed = parseTaskResult(result);
-    // const sectionedData = parseDataSections(parsed.data);
-    // renderParsedSections(sectionedData);
-    
+    console.log("✅ Upload process completed");
 });
 
 async function uploadExcel() {
@@ -107,8 +110,7 @@ async function uploadExcel() {
     const file = fileInput.files[0];
     const uploadBtn = document.getElementById("upload-btn");
 
-    toggleVisibility('processing--container', "hide");
-    toggleVisibility('result--container', 'hide');
+    // ✅ Validate file TRƯỚC KHI bật loading
     if (!file) {
         alert("Please select a file!");
         return;
@@ -124,15 +126,12 @@ async function uploadExcel() {
         return;
     }
 
-    showLoading()
-    if (!fileInput.files.length) {
-        showUploadAlertUpload('warning', '⚠️ Please select a file to upload.', 'upload-alert-placeholder-uploadfile');
-    } else {
-        showUploadAlertUpload('success', 'Please waiting for processing!', 'upload-alert-placeholder-uploadfile');
-    }
-
-    uploadBtn.disabled = true;
-    uploadBtn.innerText = "Uploading...";
+    // ✅ Bật loading SAU KHI validate xong
+    toggleVisibility('processing--container', "hide");
+    toggleVisibility('result--container', 'hide');
+    
+    showLoading();
+    document.body.style.cursor = 'wait';
 
     const formData = new FormData();
     formData.append("file", file);
@@ -152,24 +151,30 @@ async function uploadExcel() {
             const taskId = data.task_id;
             console.log("✅ Upload successful! Now processing...", taskId);
             toggleVisibility('processing--container', 'show');
+            hideLoading();
+            showUploadAlertUpload('success', 'Please waiting for processing!', 'upload-alert-placeholder-uploadfile');
 
+            // ✅ pollUntilDone sẽ tự hideLoading() và hideButtonLoading() khi xong
             const finalStatus = await pollUntilDone(taskId);
-
-            showUploadAlertUpload('success', 'Upload sucessfully!', 'upload-alert-placeholder-processing2');
+            
+            showUploadAlertUpload('success', 'Upload successfully!', 'upload-alert-placeholder-processing2');
+            
+            //  showing the result, recentfile after import process
+            toggleVisibility('result--container', 'show');
+            fetchRecentFiles();
 
         } else {
-            var message = "❌ Upload failed: " + (data.error || "Unknown error")
+            const message = "❌ Upload failed: " + (data.error || "Unknown error");
             showUploadAlertUpload('danger', message, 'upload-alert-placeholder-processing2');
+            hideLoading();
+            document.body.style.cursor = 'default';
         }
     } catch (err) {
-        var message = "❌ Upload error:" + err
+        const message = "❌ Upload error: " + err;
         showUploadAlertUpload('danger', message, 'upload-alert-placeholder-processing2');
+        hideLoading();
+        document.body.style.cursor = 'default';
     }
-
-    //  showing the result, recentfile  after import process
-    toggleVisibility('processing--container', 'show');
-    toggleVisibility('result--container', 'show');
-    fetchRecentFiles();
 }
 
 function showMessage(msg, isError = false) {
@@ -208,21 +213,22 @@ function pollUntilDone(taskId) {
                         toggleVisibility('result--container', 'show'); 
 
                         document.body.classList.remove('cursor-loading');
-                        uploadBtn.disabled = false;
-                        uploadBtn.innerText = "Upload & Process";
+                        hideButtonLoading(uploadBtn);
                         resolve(statusData);
                         hideLoading()
+                        document.body.style.cursor = 'default';
                     }
                 })
                 .catch(err => {
                     clearInterval(intervalId);
                     console.error("❌ Error checking status", err);
-                    
+                    document.body.style.cursor = 'default';
                     showUploadAlertUpload('danger', err, 'upload-alert-placeholder-processing2');
 
+                    // ✅ LUÔN hide loading khi có lỗi
                     document.body.classList.remove('cursor-loading');
-                    uploadBtn.disabled = false;
-                    uploadBtn.innerText = "Upload & Process";
+                    hideButtonLoading(uploadBtn);
+                    hideLoading();
 
                     reject(err);
                 });
@@ -458,4 +464,3 @@ function toggleVisibility(id, mode = null) {
         }
     }
 }
-

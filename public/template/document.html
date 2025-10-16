@@ -7,173 +7,7 @@
     <link rel="stylesheet" href="../css/question.css">
     <link rel="stylesheet" href="../css/upload_document.css">
     <link rel="stylesheet" href="../css/utils/overlay.css">
-    <title>information form</title>
-    <style>
-        .active {
-            color: #1e40af !important;
-        }
-
-        .navbar {
-            /* margin: 15px; */
-            padding: 15px 30px;
-        }
-
-        /* new update */
-        .validation-table {
-            width: 700px;
-            border-collapse: collapse;
-            font-family: Arial, sans-serif;
-        }
-
-        .validation-table th,
-        .validation-table td {
-            border: 1px solid #000;
-            padding: 10px;
-            text-align: center;
-        }
-
-        .validation-table td a {
-            color: #007bff;
-            text-decoration: underline;
-        }
-
-        .input-disabled {
-            width: 100%;
-            padding: 6px;
-            border: 1px solid #aaa;
-            border-radius: 6px;
-            background-color: #eee;
-        }
-
-        .link-select {
-            width: 100%;
-            padding: 6px;
-            border: 1px solid #aaa;
-            border-radius: 6px;
-        }
-
-        .valid {
-            color: green;
-            font-weight: bold;
-        }
-
-        .invalid {
-            color: red;
-            font-weight: bold;
-        }
-
-        .confirm-btn {
-            padding: 8px 16px;
-            background-color: #2f80ed;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .confirm-btn:hover {
-            background-color: #1f5fc4;
-        }
-
-        .nav-buttons {
-            max-width: 700px;
-            margin: 20px auto;
-        }
-
-        .table-scroll-container {
-            max-height: 300px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        /* Đảm bảo table không bị co lại */
-        .validation-table {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-        }
-
-        .validation-table th,
-        .validation-table td {
-            padding: 10px;
-            border: 1px solid #ccc;
-            text-align: left;
-        }
-
-        /* Cố định header */
-        .validation-table thead th {
-            position: sticky;
-            top: 0;
-            background-color: #f8f9fc;
-            z-index: 2;
-        }
-
-        .validation-table th:first-child,
-        .validation-table td:first-child {
-            width: 35px;
-            /* hoặc nhỏ hơn nữa nếu bạn muốn */
-            max-width: 35px;
-            text-align: center;
-        }
-
-        .validation-table th:nth-child(3),
-        .validation-table td:nth-child(3) {
-            width: 90px;
-            /* hoặc nhỏ hơn nữa nếu bạn muốn */
-            max-width: 90px;
-            text-align: center;
-        }
-
-
-        .confirm-wrapper {
-            text-align: center;
-            margin-top: 20px;
-        }
-
-        /* uploaded document */
-        .uploaded-documents {
-            font-family: Arial, sans-serif;
-            margin-top: 1rem;
-        }
-
-        .uploaded-documents h3 {
-            font-weight: bold;
-            font-size: 20px;
-            margin-bottom: 0.5rem;
-        }
-
-        .document-group {
-            max-width: 300px;
-        }
-
-        .document-group details {
-            margin-bottom: 0.8rem;
-            border-left: 2px solid #ccc;
-            padding-left: 10px;
-        }
-
-        .document-group summary {
-            cursor: pointer;
-            font-weight: bold;
-            font-size: 17px;
-            margin-bottom: 0.3rem;
-        }
-
-        .entity-list {
-            list-style-type: disc;
-            margin-left: 1.5rem;
-            font-size: 17px;
-            padding-left: 0;
-        }
-
-        .entity-list li {
-            margin-bottom: 4px;
-        }
-    </style>
+    <title>Upload Documents - Tax Organizer</title>
 </head>
 
 <body>
@@ -215,12 +49,12 @@
             <div class="right">
                 <div class="client-meta">
                     <div class="client-details">
-                        <div style="display: flex;">
+                        <div class="client-info-row">
                             <span class="client-line">
                                 <i class="icon">👤</i> <span class="label">Client:</span> <strong id="client-name">John
                                     Doe</strong>
                             </span>
-                            <span class="client-line" style="margin-left: 30px;">
+                            <span class="client-line client-line-return">
                                 <span class="label">Return ID:</span> <strong id="client-line-returnID"></strong>
                             </span>
                         </div>
@@ -233,7 +67,6 @@
                             <span class="attachment" id="attachment-count">📎 0 Attachments</span>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
@@ -264,11 +97,12 @@
                 <h2>Upload all of your Tax Documents in PDF</h2>
                 <div class="upload-box" id="uploadBox">
                     <div>
-                        <label for="" id="label-tax-year">Tax year: 2025</label>
+                        <label id="label-tax-year">Tax year: 2025</label>
                         <input type="file" id="fileInput" />
                         <button class="note-button" id="uploadBtn">Upload</button>
+                        <button class="confirm-btn" id="get-sharepoint-files-btn">Pull from SharePoint</button>
                     </div>
-                    <button class="confirm-btn" id="get-sharepoint-files-btn">Pull from SharePoint</button>
+                    
                 </div>
 
                 <div class="table-scroll-container" id="table-scroll-container">
@@ -287,30 +121,19 @@
                         </tbody>
                     </table>
                 </div>
-                <!-- </div>  -->
-                <div class="confirm-wrapper" style="text-align: right; margin-top: 20px;">
+                <div class="confirm-wrapper">
                     <button class="confirm-btn" id="confirm-btn">Confirm</button>
                 </div>
-
-
             </div>
 
             <!-- Left panel: Last year info -->
             <div class="last-year-box">
-                <p>“Here's what you had last year:</p>
-                <!-- <ul class="checklist">
-                    
-                </ul> -->
+                <p>"Here's what you had last year:</p>
                 <div class="reuslt-checklist-container1">
-                    <!-- <div class="return-header-box" id="return-header-box"></div>  -->
-
                     <ul class="result_checklist1 checklist"></ul>
-                    <span class="new-found-label1" style="display:none; font-weight:bold; margin-top:1rem;">new
-                        found</span>
+                    <span class="new-found-label1">New Found</span>
                     <ul class="result_checklist-new-found1 checklist"></ul>
                 </div>
-
-                <!-- <strong>Real Estate Sales</strong> -->
             </div>
         </div>
 

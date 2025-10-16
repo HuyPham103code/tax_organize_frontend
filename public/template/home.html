@@ -5,11 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SilverSea Tax Automation Platform</title>
-    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"> -->
-
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- MaterializeCSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../css/reset.css">
+    <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/home.css">
+    <link rel="stylesheet" href="../css/home-components.css">
     <link rel="stylesheet" href="../css/result.css">
-    <!-- Bootstrap 5 CSS -->
 
     <style>
         .hidden {
@@ -342,7 +353,7 @@
             margin-bottom: 15px;
         }
 
-        /* Fix new json */
+        /* ===== MODERN JSON MODAL OVERLAY ===== */
 
         .detail-json-container {
             position: fixed;
@@ -350,36 +361,141 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(0, 0, 0, 0.5);
-            /* overlay màu xám đậm */
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 10000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
         }
 
         .detail-json-modal {
-            background: #fff;
-            padding: 30px;
-            border-radius: 10px;
-            width: 80%;
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 16px;
+            width: 85%;
+            max-width: 1200px;
             max-height: 90vh;
             overflow-y: auto;
             position: relative;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .detail-json-modal h2 {
+            color: #212529;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 3px solid #1976d2;
+            padding-bottom: 12px;
+        }
+
+        .detail-json-modal h2 i {
+            color: #1976d2;
+            font-size: 28px;
         }
 
         .detail-json-modal .close-btn {
             position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 18px;
-            background: #eee;
+            top: 16px;
+            right: 16px;
+            font-size: 24px;
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
             border: none;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
+            border-radius: 8px;
+            width: 40px;
+            height: 40px;
             cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+        }
+
+        .detail-json-modal .close-btn:hover {
+            background: linear-gradient(135deg, #d32f2f 0%, #b71c1c 100%);
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.5);
+        }
+
+        .detail-json-modal .close-btn i {
+            font-size: 20px;
+        }
+
+        .detail-json-modal::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .detail-json-modal::-webkit-scrollbar-track {
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .detail-json-modal::-webkit-scrollbar-thumb {
+            background: #1976d2;
+            border-radius: 8px;
+        }
+
+        .detail-json-modal::-webkit-scrollbar-thumb:hover {
+            background: #1565c0;
+        }
+
+        /* Result Overview Container */
+        .result-overview {
+            margin-bottom: 24px;
+        }
+
+        /* Center align buttons */
+        .center-align {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        /* JSON Control Buttons */
+        #btn-expand-all,
+        #btn-collapse-all {
+            font-size: 13px;
+            font-weight: 500;
+            height: 36px;
+            line-height: 36px;
+            padding: 0 16px;
+        }
+
+        #btn-expand-all i,
+        #btn-collapse-all i {
+            font-size: 16px !important;
+            margin-right: 6px;
         }
     </style>
 
@@ -388,9 +504,10 @@
 <body>
     <!-- Navbar -->
     <header class="navbar">
-        <!-- <h1>SilverSea Tax Organize</h1> -->
-        <img src="../asserts/logo2.png" alt="SilverSea Logo" class="logo" onclick="location.reload();" />
-        <nav>
+        <div class="navbar-left">
+            <img src="../asserts/logo2.png" alt="SilverSea Logo" class="logo" onclick="location.reload();" />
+        </div>
+        <nav class="navbar-right" style="width: 300px;">
             <span>Welcome, User</span>
             <a href="./signup.html">Logout</a>
         </nav>
@@ -437,9 +554,13 @@
                             </p>
                             <div class="input-box">
                                 <input type="text" placeholder="Filter by Client ID/SubID, Tax Year or Version"
-                                    id="search-return-value">
-                                <button id="search-list-returns-btn" type="button">Search</button>
-                                <button id="get-list-returns-btn" type="button">Sync tax data</button>
+                                    id="search-return-value" class="browser-default">
+                                <button id="search-list-returns-btn" type="button" class="waves-effect waves-light btn">
+                                    <i class="material-icons left">search</i>Search
+                                </button>
+                                <button id="get-list-returns-btn" type="button" class="waves-effect waves-light btn blue darken-2">
+                                    <i class="material-icons left">sync</i>Sync tax data
+                                </button>
                             </div>
                         </div>
 
@@ -452,7 +573,7 @@
                                         <th>PBC List progress</th>
                                         <th>PBC Status</th>
                                         <th>Last Update</th>
-                                        <th></th>
+                                        <th>Select</th>
                                     </tr>
                                 </thead>
                                 <tbody id="list-returns-table-body">
@@ -478,8 +599,9 @@
 
 
                         <div class="search-container" style="display: none;" id="search-container">
-                            <!-- <input type="text" placeholder="Enter Tax Return ID" id="search-return-value"> -->
-                            <button id="search-return-id" type="button">Download return</button>
+                            <button id="search-return-id" type="button" class="waves-effect waves-light btn-large blue darken-2">
+                                <i class="material-icons left">cloud_download</i>Download return
+                            </button>
                         </div>
 
                         <div id="upload-alert-placeholder-search" style="margin-top: 15px;"></div>
@@ -499,20 +621,34 @@
                                         <div><strong>Office Business Unit:</strong> <span
                                                 id="office-business-unit"></span></div>
                                     </div>
-                                    <button id="btn-detail-json" style="margin-top: 10px;">View Tax Data</button>
-
+                                    <button id="btn-detail-json" class="waves-effect waves-light btn blue darken-1 mt-2">
+                                        <i class="material-icons left">visibility</i>View Tax Data
+                                    </button>
                                 </div>
                             </div>
 
-                            <!-- <button id="btn-show-json" type="button">Show JSON</button> -->
+                            <!-- Tax Data JSON Modal -->
                             <div class="detail-json-container" id="json-overlay" style="display: none;">
                                 <div class="detail-json-modal">
-                                    <h2>Tax Data</h2>
-                                    <button class="close-btn" id="close-overlay">X</button>
+                                    <h2><i class="material-icons">code</i> Tax Data</h2>
+                                    <button class="close-btn" id="close-overlay">
+                                        <i class="material-icons">close</i>
+                                    </button>
                                     <div id="result-search-return-id">
+                                        <!-- JSON Control Buttons -->
+                                        <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                                            <button id="btn-expand-all" type="button" class="waves-effect waves-light btn-small blue lighten-1">
+                                                <i class="material-icons left" style="font-size: 18px;">unfold_more</i>Expand All
+                                            </button>
+                                            <button id="btn-collapse-all" type="button" class="waves-effect waves-light btn-small blue lighten-1">
+                                                <i class="material-icons left" style="font-size: 18px;">unfold_less</i>Collapse All
+                                            </button>
+                                        </div>
                                         <div id="result-overview" class="result-overview"></div>
-                                        <div id="result-buttons">
-                                            <button id="btn-download-json" type="button">Download JSON</button>
+                                        <div id="result-buttons" class="center-align mt-3">
+                                            <button id="btn-download-json" type="button" class="waves-effect waves-light btn-large green darken-1">
+                                                <i class="material-icons left">file_download</i>Download JSON
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -529,8 +665,12 @@
                                     </div>
 
                                     <div class="pbclist-button-box-header">
-                                        <button id="btn-send-client">Email PBC link to client</button>
-                                        <button id="btn-impersonate">Impersonate</button>
+                                        <button id="btn-send-client" class="waves-effect waves-light btn blue darken-1">
+                                            <i class="material-icons left">email</i>Email PBC link to client
+                                        </button>
+                                        <button id="btn-impersonate" class="waves-effect waves-light btn teal darken-1">
+                                            <i class="material-icons left">person</i>Impersonate
+                                        </button>
                                     </div>
 
                                     <div class="table-container">
@@ -548,14 +688,12 @@
                                     </div>
 
                                     <div class="pbclist-button-box">
-                                        <div>
-
-                                            <button id="btn-send-to-cch">Import to CCH Tax</button>
-                                        </div>
-                                        <div>
-                                            <button id="btn-generate-pbc">Regenerate New PBC List</button>
-                                        </div>
-
+                                        <button id="btn-send-to-cch" class="waves-effect waves-light btn-large green darken-1">
+                                            <i class="material-icons left">cloud_upload</i>Import to CCH Tax
+                                        </button>
+                                        <button id="btn-generate-pbc" class="waves-effect waves-light btn-large orange darken-1">
+                                            <i class="material-icons left">refresh</i>Regenerate New PBC List
+                                        </button>
                                     </div>
 
                                 </div>
@@ -564,14 +702,15 @@
                     </div>
                 </div>
 
-                <!-- Loading indicator -->
-                <div id="loading-overlay" class="loading-overlay" style="display: none;">
-                    <div class="spinner"></div>
-                </div>
+                
 
                 
             </div>
 
+            <!-- Loading indicator -->
+            <div id="loading-overlay" class="loading-overlay" style="display: none;">
+                <div class="spinner"></div>
+            </div>
             <!--==========================================================-->
             <!-- Import Data Tab -->
             <div class="tab-content" id="import">
@@ -582,8 +721,28 @@
                         <p class="section-desc">Click here to download the current 1040 Tax Prep template </p>
                         <p class="section-desc">Make sure the correct Tax Return ID is in Cell A2 and RPA account has
                             access to it </p>
-                        <input type="file" id="excelFile">
-                        <button id="upload-btn" type="button">Upload</button>
+                        <div class="file-field input-field">
+                            <div class="btn blue darken-2">
+                                <i class="material-icons left">attach_file</i>
+                                <span>File</span>
+                                <input type="file" id="excelFile">
+                            </div>
+                            <div class="file-path-wrapper">
+                                <input class="file-path validate" type="text" placeholder="Choose Excel file">
+                            </div>
+                        </div>
+                        
+                        
+                        <!-- View Recent Files Button -->
+                        <div class="input-box" style="justify-content: flex-start;">
+                            <button id="upload-btn" type="button" class="waves-effect waves-light btn-large green darken-1">
+                                <i class="material-icons left">cloud_upload</i>Upload
+                            </button>
+
+                            <button id="view-recent-files-btn" type="button" class="waves-effect waves-light btn-large">
+                                <i class="material-icons left">history</i>View Recent Files
+                            </button>
+                        </div>
 
                         <div id="upload-alert-placeholder-uploadfile" style="margin-top: 15px;"></div>
                     </div>
@@ -617,27 +776,42 @@
                     <div class="import-section" id="import--result"></div>
                 </div>
 
-                <div class="recent--imports-container">
-                    <h2> Recent 20 imports </h2>
-                    <div class="import-section" id="import--recent--file">
+        
+
+                <!-- Recent Files Modal -->
+                <div id="recent-files-modal" class="modal modal-fixed-footer" style="max-height: 800px; overflow-y: hidden;">
+                    <div class="modal-content" style="padding: 32px; overflow-y: hidden;">
+                        <h4><i class="material-icons">folder_open</i> Recent 20 Imports</h4>
                         <p class="section-desc">View your most recent import files and their statuses.</p>
-                        <h3>Recent Imports</h3>
-                        <div id="loading-files" class="loading-spinner" style="display: none;">Loading files...</div>
+                        
+                        <div id="loading-files" class="loading-spinner" style="display: none;">
+                            <div class="progress">
+                                <div class="indeterminate"></div>
+                            </div>
+                            <p class="center-align">Loading files...</p>
+                        </div>
+                        
                         <div id="message-import" style="display: none; color: green; margin-top: 10px;"></div>
-                        <table id="file-list" class="file-table" style="display: none;">
-                            <thead>
-                                <tr>
-                                    <th>File Name</th>
-                                    <th>Submitted file</th>
-                                    <th>Status</th>
-                                    <th>Summary Result</th>
-                                    <th>Log file</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- File data will be inserted here -->
-                            </tbody>
-                        </table>
+                        
+                        <div class="table-container">
+                            <table id="file-list" class="file-table striped highlight responsive-table" style="display: none;">
+                                <thead>
+                                    <tr>
+                                        <th>File Name</th>
+                                        <th>Submitted File</th>
+                                        <th>Status</th>
+                                        <th>Summary Result</th>
+                                        <th>Log File</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- File data will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="modal-close waves-effect waves-light btn-flat">Close</button>
                     </div>
                 </div>
             </div>
@@ -655,6 +829,9 @@
 
     </div>
 
+    <!-- MaterializeCSS JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    
     <script>
         const path = window.location.pathname;
         console.log(path)
@@ -663,10 +840,30 @@
             window.location.href = path + '.html';
         }
 
+        // Initialize MaterializeCSS components
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize modals
+            var modals = document.querySelectorAll('.modal');
+            M.Modal.init(modals, {
+                dismissible: true,
+                opacity: 0.5,
+                inDuration: 300,
+                outDuration: 200
+            });
+
+            // Initialize tooltips
+            var tooltips = document.querySelectorAll('.tooltipped');
+            M.Tooltip.init(tooltips);
+
+            // Initialize dropdowns
+            var dropdowns = document.querySelectorAll('.dropdown-trigger');
+            M.Dropdown.init(dropdowns);
+        });
 
         document.getElementById("btn-impersonate").addEventListener("click", function () {
             window.location.href = "../template/basic_info.html";
         });
+        
         // Tab Switching
         document.querySelectorAll(".tab-link").forEach(tab => {
             tab.addEventListener("click", function () {
@@ -677,9 +874,6 @@
                 document.getElementById(this.dataset.tab).classList.add("active");
             });
         });
-
-
-
     </script>
     <script type="module" src="../js/download.js"></script>
     <script type="module" src="../js/import.js"></script>

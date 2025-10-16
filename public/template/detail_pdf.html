@@ -210,6 +210,7 @@
             border: 1px solid #e0e0e0;
             padding: 20px;
             border-radius: 8px;
+            margin-bottom: 10px;
         }
 
 
@@ -252,7 +253,156 @@
         .json-collapsed {
             display: none;
         }
+
+        /* Modern JSON control buttons */
+        .json-control-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(25, 118, 210, 0.3);
+        }
+
+        .json-control-btn:hover {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(25, 118, 210, 0.4);
+        }
+
+        .json-control-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(25, 118, 210, 0.3);
+        }
+
+        /* Update JSON toggle style */
+        .json-toggle {
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            margin-right: 8px;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            line-height: 1;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(25, 118, 210, 0.2);
+        }
+
+        .json-toggle:hover {
+            background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+            transform: scale(1.1);
+            box-shadow: 0 3px 6px rgba(25, 118, 210, 0.3);
+        }
+
+        /* Update JSON key styling */
+        .json-key {
+            color: #1976d2;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .json-value {
+            color: #43a047;
+            font-size: 14px;
+        }
+
+        /* Modern close button */
+        .close-btn {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #ef5350 0%, #e53935 100%);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(239, 83, 80, 0.3);
+        }
+
+        .close-btn:hover {
+            background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 4px 12px rgba(239, 83, 80, 0.4);
+        }
+
+        /* Modal header with icon */
+        .detail-json-modal h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1f2937;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .detail-json-modal h2 i {
+            color: #1976d2;
+            font-size: 28px;
+        }
+
+        /* Modern Download JSON Button */
+        .btn-download-json {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #43a047 0%, #388e3c 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(67, 160, 71, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-download-json:hover {
+            background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(67, 160, 71, 0.4);
+        }
+
+        .btn-download-json:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(67, 160, 71, 0.3);
+        }
+
+        .btn-download-json i {
+            font-size: 20px;
+        }
+
+        /* Result buttons container */
+        #result-buttons {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
     </style>
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 
 <body>
@@ -345,12 +495,21 @@
 
             <div class="detail-json-container" id="json-overlay">
                 <div class="detail-json-modal">
-                    <h2>Tax Data</h2>
-                    <button class="close-btn" id="close-overlay">X</button>
+                    <h2><i class="material-icons">code</i> Tax Data</h2>
+                    <button class="close-btn" id="close-overlay">
+                        <i class="material-icons">close</i>
+                    </button>
                     <div id="result-search-return-id">
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <button id="btn-expand-all" class="json-control-btn">Expand All</button>
+                            <button id="btn-collapse-all" class="json-control-btn">Collapse All</button>
+                        </div>
                         <div id="result-overview" class="result-overview"></div>
-                        <div id="result-buttons">
-                            <button id="btn-download-json" type="button">Download JSON</button>
+                        <div id="result-buttons" style="text-align: center; margin-top: 0px;">
+                            <button id="btn-download-json" type="button" class="btn-download-json">
+                                <i class="material-icons">download</i>
+                                Download JSON
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -433,17 +592,6 @@
         function displayJsonOverlay(data) {
             resultOverview.innerHTML = generateJsonTree(data);
 
-            resultOverview.querySelectorAll(".json-toggle").forEach(toggle => {
-                toggle.addEventListener("click", function () {
-                    const content = this.nextElementSibling;
-                    if (content) {
-                        const isCollapsed = content.classList.contains("json-collapsed");
-                        content.classList.toggle("json-collapsed", !isCollapsed);
-                        this.textContent = isCollapsed ? "[-] " : "[+] ";
-                    }
-                });
-            });
-
             btnDownload.onclick = () => {
                 const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
                 const url = URL.createObjectURL(blob);
@@ -455,35 +603,80 @@
             };
         }
 
-        // === Chuyển JSON thành HTML dạng tree ===
+        // === Chuyển JSON thành HTML dạng tree (Modern style) ===
         function generateJsonTree(json, isRoot = true) {
             if (typeof json !== "object" || json === null) {
                 return `<span class="json-value">${JSON.stringify(json)}</span>`;
             }
 
             const isArray = Array.isArray(json);
-            let html = `<div class="json-container">`;
+            let html = `<div class="${isRoot ? 'json-container' : ''}">`;
 
             if (!isRoot) {
-                html += `<span class="json-toggle">[+] </span>`;
-                html += `<div class="json-content json-collapsed">`;
+                html += `<span class="json-toggle">−</span>`;
+                html += `<div class="json-content">`;
             }
 
-            html += isArray ? "[" : "{";
+            html += `<span style='color: #6c757d; font-weight: 600;'>${isArray ? '[' : '{'}</span>`;
             html += `<ul class="json-list">`;
 
             for (const key in json) {
                 const value = json[key];
                 const isObject = typeof value === "object" && value !== null;
-                const keyLabel = isArray ? "" : `<span class="json-key">"${key}"</span>: `;
-                html += `<li>${keyLabel}${isObject ? generateJsonTree(value, false) : `<span class="json-value">${JSON.stringify(value)}</span>`},</li>`;
+                const keyLabel = isArray ? "" : `<span class="json-key">${key}</span> `;
+                html += `<li>${keyLabel}${isObject ? generateJsonTree(value, false) : `<span class="json-value">${JSON.stringify(value)}</span>`}</li>`;
             }
 
-            html += `</ul>${isArray ? "]" : "}"}`;
-            if (!isRoot) html += `</div>`;
+            html += `</ul>`;
+            html += `<span style='color: #6c757d; font-weight: 600;'>${isArray ? ']' : '}'}</span>`;
+
+            if (!isRoot) {
+                html += `</div>`;
+            }
+
             html += `</div>`;
             return html;
         }
+
+        // Global event delegation for dynamically added json-toggle buttons
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('json-toggle')) {
+                const content = e.target.nextElementSibling;
+                if (content && content.classList.contains('json-content')) {
+                    const isCollapsed = content.classList.contains("json-collapsed");
+                    content.classList.toggle("json-collapsed", !isCollapsed);
+                    e.target.textContent = isCollapsed ? "−" : "+";
+                }
+            }
+        });
+
+        // Expand All JSON Nodes
+        document.getElementById('btn-expand-all').addEventListener('click', () => {
+            const allContents = document.querySelectorAll('#result-overview .json-content');
+            const allToggles = document.querySelectorAll('#result-overview .json-toggle');
+            
+            allContents.forEach(content => {
+                content.classList.remove('json-collapsed');
+            });
+            
+            allToggles.forEach(toggle => {
+                toggle.textContent = '−';
+            });
+        });
+
+        // Collapse All JSON Nodes
+        document.getElementById('btn-collapse-all').addEventListener('click', () => {
+            const allContents = document.querySelectorAll('#result-overview .json-content');
+            const allToggles = document.querySelectorAll('#result-overview .json-toggle');
+            
+            allContents.forEach(content => {
+                content.classList.add('json-collapsed');
+            });
+            
+            allToggles.forEach(toggle => {
+                toggle.textContent = '+';
+            });
+        });
 
         // === Hiển thị danh sách uploaded documents ===
         // function renderUploadedDocuments(importHistory) {

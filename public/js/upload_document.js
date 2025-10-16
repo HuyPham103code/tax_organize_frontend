@@ -1521,10 +1521,12 @@ function appendRecognizedDocsToTable(result) {
                 : formType === "1099-DIV" ? entity["Payer_Name"]
                     : "";
             tr.setAttribute("data-entity-key", (entityKeyField || "").toLowerCase());
-
+            console.log("name", file_name)
+            const shortName = file_name.split("\\").pop();
+            console.log("name", shortName)
             tr.innerHTML = `
                 <td>${page}</td>
-                <td>${file_name}</td>
+                <td>${shortName}</td>
                 <td>${formType}</td>
                 <td>${displayText}</td>
                 <td class="${isValid ? 'valid' : 'invalid'}">
