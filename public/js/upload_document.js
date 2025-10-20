@@ -754,8 +754,8 @@ async function uploadAndAnalyzeFile() {
     showLoading()
     const fileInput = document.getElementById("fileInput");
     const file = fileInput.files[0];
-    var returnid = document.getElementById('client-line-returnID').innerText
-    console.log(returnid)
+    const returnid = document.getElementById('client-line-returnID').innerText
+    
 
     if (!file) {
         alert("Please choose a pdf file to upload");
@@ -1674,13 +1674,16 @@ async function runOCR(fileId, fileName, downloadUrl) {
 
         // 2️⃣ Chuẩn bị FormData gửi lên API OCR backend
         var returnid = document.getElementById('client-line-returnID').innerText
-        console.log(returnid)
+        const folderId = localStorage.getItem("folderId");
 
         const formData = new FormData();
         formData.append("file", blob, fileName);
         formData.append("return_id", returnid);
-        formData.append("fileId", fileId);
+        formData.append("file_id", fileId);
+        formData.append("folder_id", folderId);
         console.log(downloadUrl)
+        console.log(fileId)
+        console.log(folderId)
         console.log(formData)
 
         document.body.style.cursor = "wait";
